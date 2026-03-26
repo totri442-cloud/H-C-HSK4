@@ -1,0 +1,10 @@
+{
+  "name": "HSK4 Native+ Karaoke",
+  "short_name": "HSK4 Native+",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f5f7",
+  "theme_color": "#ff5a5f",
+  "lang": "vi",
+  "icons": []
+}

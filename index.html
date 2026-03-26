@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff5a5f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HSK4 Native+" />
+  <title>HSK4 Native+ iOS</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f5f5f7;--card:#ffffff;--card2:#fff7f7;--text:#111111;--sub:#6e6e73;--line:#e5e5ea;
+      --primary:#ff5a5f;--primary2:#ff7c64;--soft:#fff1f1;--good:#34c759;--good-soft:#edf9f0;
+      --blue:#0a84ff;--blue-soft:#eef5ff;--gold:#ffcc00;--gold-soft:#fff8da;--danger:#ff3b30;
+      --shadow:0 10px 30px rgba(0,0,0,.08);--shadow2:0 8px 20px rgba(0,0,0,.06);
+      --safeTop:max(18px, env(safe-area-inset-top));--safeBottom:max(18px, env(safe-area-inset-bottom));
+    }
+    body.dark{
+      --bg:#0b0b0f;--card:#1c1c1e;--card2:#23191b;--text:#f5f5f7;--sub:#a1a1a6;--line:#2c2c2e;
+      --soft:#321a1d;--good-soft:#142a1a;--blue-soft:#152231;--gold-soft:#2b260a;
+      --shadow:0 12px 28px rgba(0,0,0,.3);--shadow2:0 8px 18px rgba(0,0,0,.22);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif}
+    body{transition:background .2s,color .2s}
+    button,input,textarea,select{font:inherit}
+    textarea{width:100%;min-height:96px;resize:vertical;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--text)}
+    .app{max-width:430px;margin:0 auto;min-height:100vh;padding:var(--safeTop) 16px calc(96px + var(--safeBottom))}
+    .screen{display:none}.screen.active{display:block}
+    .header{padding:6px 4px 14px}
+    h1,h2,h3,p{margin:0}
+    h1{font-size:30px;line-height:1.06;margin-top:4px}
+    h2{font-size:24px;line-height:1.15}
+    h3{font-size:18px}
+    .sub{color:var(--sub);font-size:14px}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .stack{display:grid;gap:14px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .card,.hero,.tile,.audio-card,.speak-card,.subtitle-card{background:var(--card);border-radius:28px;box-shadow:var(--shadow);padding:18px}
+    .hero{background:linear-gradient(180deg,var(--card),var(--card2))}
+    .tile{padding:16px;box-shadow:var(--shadow2)}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--soft);color:var(--primary);font-weight:800;font-size:12px}
+    .btn,.btn-icon,.tab,.rate-btn{border:none;cursor:pointer;transition:transform .12s ease,opacity .12s ease}
+    .btn:active,.btn-icon:active,.tab:active,.rate-btn:active{transform:scale(.98)}
+    .btn{padding:14px 16px;border-radius:18px;font-weight:800}
+    .btn.primary{background:linear-gradient(180deg,var(--primary),var(--primary2));color:#fff}
+    .btn.soft{background:var(--soft);color:var(--primary)}
+    .btn.plain{background:#f2f2f7;color:#111}
+    .btn.good{background:var(--good-soft);color:#17813a}
+    .btn.blue{background:var(--blue-soft);color:#0a63d8}
+    .btn.gold{background:var(--gold-soft);color:#8c6d00}
+    .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--sub)}
+    .btn.danger{background:#fff0ef;color:var(--danger)}
+    body.dark .btn.plain{background:#2c2c2e;color:#f5f5f7}
+    body.dark .btn.danger{background:#311716}
+    .btn.full{width:100%}
+    .btn-icon{width:42px;height:42px;border-radius:14px;background:var(--card);box-shadow:var(--shadow2);display:grid;place-items:center}
+    .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(400px,calc(100vw - 20px));display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:10px;border-radius:24px;background:rgba(255,255,255,.84);backdrop-filter:blur(18px);box-shadow:var(--shadow);z-index:40}
+    body.dark .tabs{background:rgba(28,28,30,.84)}
+    .tab{background:transparent;border-radius:18px;padding:10px 4px;color:var(--sub);font-size:12px;font-weight:800}
+    .tab.active{background:var(--text);color:var(--bg)}
+    .progress{height:10px;border-radius:999px;background:#ececf0;overflow:hidden}
+    .progress > div{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary2));width:0;transition:width .25s}
+    .ring{width:88px;height:88px;border-radius:50%;background:conic-gradient(var(--primary) calc(var(--value,0)*1%), #e9e9ef 0);display:grid;place-items:center;position:relative}
+    .ring::after{content:"";position:absolute;inset:13px;border-radius:50%;background:var(--card)}
+    .ring span{position:relative;z-index:1;font-weight:800}
+    .mini-num{font-size:26px;font-weight:800;margin-top:6px}
+    .section{margin-top:14px}
+    .vocab-preview{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .vocab-card{background:var(--card);border-radius:24px;overflow:hidden;box-shadow:var(--shadow2)}
+    .vocab-card img,.lesson-image{display:block;width:100%;height:120px;object-fit:cover;background:#eee}
+    .vocab-card .body{padding:12px}
+    .hanzi{font-size:40px;font-weight:800;line-height:1.05}
+    .pinyin{font-size:15px;color:var(--sub);margin-top:6px}
+    .meaning{font-size:18px;font-weight:700;margin-top:8px}
+    .tiny{font-size:12px}
+    .lesson-image{height:220px}
+    .example{margin-top:14px;padding:14px;border-radius:18px;background:rgba(0,0,0,.035)}
+    body.dark .example{background:rgba(255,255,255,.05)}
+    .check-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+    .check-item{padding:14px;border-radius:18px;background:#f8f8fa;border:1px solid var(--line)}
+    body.dark .check-item{background:#151517}
+    .check-item.done{background:var(--good-soft);border-color:transparent}
+    .listen-steps,.recordings,.timeline{display:grid;gap:12px}
+    .audio-card{padding:16px}
+    .audio-head{display:flex;gap:12px;align-items:flex-start}
+    .audio-index{min-width:34px;height:34px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-weight:800;color:var(--primary)}
+    .zh{font-size:28px;font-weight:800;line-height:1.2}
+    .audio-actions,.speak-actions,.hero-buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    .voice-select{width:100%;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:transparent;color:var(--text)}
+    .rec-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--blue-soft);color:var(--blue);font-weight:700;font-size:12px}
+    .recording-item{padding:10px 12px;border-radius:14px;background:#f8f8fa}
+    body.dark .recording-item{background:#151517}
+    .day{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:18px;background:var(--card);box-shadow:var(--shadow2)}
+    .day.lock{opacity:.55}.day.today{outline:2px solid var(--soft)}
+    .toast{position:fixed;left:50%;transform:translateX(-50%);top:18px;z-index:60;background:var(--text);color:var(--bg);padding:12px 16px;border-radius:16px;font-weight:700;opacity:0;pointer-events:none;transition:.18s}
+    .toast.show{opacity:1}
+    .hidden{display:none !important}
+    .footer-note{font-size:12px;color:var(--sub);line-height:1.5}
+    .install{padding:14px;border-radius:20px;background:var(--blue-soft);color:var(--blue)}
+    .subtitle-card{padding:18px}
+    .subtitle-line{font-size:28px;line-height:1.8;font-weight:700;letter-spacing:.02em;word-break:break-word}
+    .char{padding:2px 1px;border-radius:8px;transition:background .12s,color .12s, transform .12s}
+    .char.active{background:var(--gold-soft);color:#8c6d00;transform:translateY(-1px)}
+    .char.spoken{background:var(--good-soft);color:#15763a}
+    .char.pending{opacity:.42}
+    .line-tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    .karaoke-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#f3f3f7;color:var(--sub);font-size:12px;font-weight:700}
+    body.dark .badge{background:#2a2a2e}
+    .divider{height:1px;background:var(--line);margin:12px 0}
+    .panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .support-note{padding:12px 14px;border-radius:16px;background:#f7f7fa;color:var(--sub);font-size:12px;line-height:1.6}
+    body.dark .support-note{background:#151517}
+    @media (max-width:370px){.grid2,.vocab-preview,.check-grid{grid-template-columns:1fr}.subtitle-line{font-size:24px}}
+  </style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="app">
+  <section class="screen active" id="todayScreen">
+    <div class="header">
+      <div class="row">
+        <div>
+          <div class="sub">HSK4 Native+ Karaoke</div>
+          <h1>Chào, Trí 👋</h1>
+          <div class="sub" id="headline"></div>
+        </div>
+        <button class="btn-icon" id="themeBtn" aria-label="Chuyển giao diện">🌙</button>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="row">
+        <div>
+          <div class="pill" id="dayPill">Ngày 1</div>
+          <h2 style="margin:12px 0 6px">Buổi học hôm nay</h2>
+          <div class="sub" id="metaLine"></div>
+        </div>
+        <div class="ring" id="ring" style="--value:0"><span id="ringText">0%</span></div>
+      </div>
+      <div style="margin-top:16px" class="progress"><div id="heroBar"></div></div>
+      <div class="hero-buttons">
+        <button class="btn primary" id="btnOpenSpeak">Nói theo phụ đề</button>
+        <button class="btn soft" id="btnOpenListen">Nghe giọng nữ</button>
+      </div>
+    </div>
+
+    <div class="grid2 section">
+      <div class="tile"><div class="sub">Từ hôm nay</div><div class="mini-num" id="miniWords">6</div></div>
+      <div class="tile"><div class="sub">Vòng nói đã xong</div><div class="mini-num" id="miniRounds">0/4</div></div>
+      <div class="tile"><div class="sub">Bản ghi của bạn</div><div class="mini-num" id="miniRecords">0</div></div>
+      <div class="tile"><div class="sub">Chuỗi ngày học</div><div class="mini-num" id="miniStreak">0</div></div>
+    </div>
+
+    <div class="card section">
+      <div class="panel-title">
+        <h3>Từ mới có ngữ cảnh</h3>
+        <button class="btn ghost" id="btnLesson">Mở bài học</button>
+      </div>
+      <div class="vocab-preview" id="previewGrid" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card section">
+      <div class="panel-title">
+        <h3>Nâng cấp mới</h3>
+        <span class="sub">2 tính năng bạn vừa yêu cầu</span>
+      </div>
+      <div class="check-grid" id="featureGrid"></div>
+    </div>
+
+    <div class="install section">
+      Trên iPhone, mở app bằng <strong>Safari → Add to Home Screen</strong>. Phần “tô màu theo lời bạn đọc” sẽ tự hoạt động khi trình duyệt hỗ trợ nhận diện giọng nói; nếu không, app vẫn có chế độ karaoke tô màu theo câu mẫu để bạn shadowing + ghi âm.
+    </div>
+  </section>
+
+  <section class="screen" id="lessonScreen">
+    <div class="header row">
+      <div>
+        <div class="sub">Bài học hôm nay</div>
+        <h1 style="font-size:28px">Từ vựng có ảnh</h1>
+      </div>
+      <button class="btn-icon nav-back">←</button>
+    </div>
+    <div id="lessonStack" class="stack"></div>
+  </section>
+
+  <section class="screen" id="listenScreen">
+    <div class="header row">
+      <div>
+        <div class="sub">Giọng nữ rõ, to, ưu tiên Mandarin</div>
+        <h1 style="font-size:28px">Native Voice+</h1>
+      </div>
+      <button class="btn-icon nav-back">←</button>
+    </div>
+
+    <div class="card">
+      <h3>Giọng đọc ưu tiên</h3>
+      <div class="sub" style="margin-top:8px">App sẽ tự ưu tiên giọng nữ Mandarin như Tingting / Sin-ji và loại giọng Quảng Đông. Bạn cũng có thể chọn tay bên dưới.</div>
+      <select id="voiceSelect" class="voice-select" style="margin-top:12px"></select>
+      <div class="audio-actions">
+        <button class="btn gold" id="btnNativeStyle">Giọng sống động</button>
+        <button class="btn plain" id="btnClearStyle">Giọng rõ từng chữ</button>
+      </div>
+      <div class="karaoke-meta">
+        <span class="badge" id="voiceHint">Đang tự chọn</span>
+        <span class="badge">Âm lượng: to</span>
+        <span class="badge">Ưu tiên nữ</span>
+      </div>
+      <div class="support-note" style="margin-top:12px">
+        Web app trên iPhone chỉ dùng được giọng hệ thống. Bản này đã tối ưu tối đa trong giới hạn đó: ưu tiên nữ zh-CN, đọc to, ngắt hơi tự nhiên hơn. Nếu muốn “thật 100%” như người thật có hơi thở rõ, bước tiếp theo phải là thay bằng file audio thu âm native.
+      </div>
+    </div>
+
+    <div class="listen-steps" id="listenSteps"></div>
+  </section>
+
+  <section class="screen" id="speakScreen">
+    <div class="header row">
+      <div>
+        <div class="sub">Karaoke speaking</div>
+        <h1 style="font-size:28px">Nói theo phụ đề</h1>
+      </div>
+      <button class="btn-icon nav-back">←</button>
+    </div>
+
+    <div class="speak-card">
+      <div class="pill" id="topicPill">Chủ đề hôm nay</div>
+      <h2 style="margin-top:12px" id="speakTopic"></h2>
+      <div class="sub" style="margin-top:8px" id="speakHints"></div>
+      <div class="audio-actions">
+        <button class="btn primary" id="btnStartSpeakFlow">Bắt đầu 4 vòng nói</button>
+        <button class="btn soft" id="btnRefreshSubtitles">Đổi câu phụ đề</button>
+      </div>
+    </div>
+
+    <div class="subtitle-card">
+      <div class="panel-title">
+        <h3>Phụ đề karaoke</h3>
+        <span class="rec-badge" id="recordState">Chưa ghi âm</span>
+      </div>
+      <div class="sub" style="margin-top:8px" id="subtitleExplain">Bấm “Nghe mẫu” để tô màu theo giọng mẫu, hoặc “Đọc & ghi âm” để vừa đọc vừa lưu giọng bạn.</div>
+      <div class="subtitle-line" id="subtitleLine"></div>
+      <div class="sub" style="margin-top:10px" id="subtitleMeaning"></div>
+      <div class="line-tools">
+        <button class="btn primary" id="btnPlayModel">▶ Nghe mẫu</button>
+        <button class="btn gold" id="btnKaraokeRead">🎤 Đọc & ghi âm</button>
+        <button class="btn blue" id="btnStartRecognition">🗣️ Tô màu theo giọng bạn</button>
+        <button class="btn danger" id="btnStopAll">■ Dừng</button>
+      </div>
+      <div class="karaoke-meta">
+        <span class="badge" id="karaokeModeBadge">Chế độ: mẫu</span>
+        <span class="badge" id="karaokeProgressBadge">0%</span>
+      </div>
+      <div class="support-note" style="margin-top:12px" id="recognitionNote"></div>
+    </div>
+
+    <div class="card">
+      <h3>Tiến độ 4 vòng</h3>
+      <div class="check-grid" id="speakFlowGrid"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:8px">3 câu mẫu để nhại thật nhiều</h3>
+      <div id="sampleSentences" class="stack"></div>
+      <div class="audio-actions">
+        <button class="btn soft" id="markStage2">✓ Tôi đã nhại đủ 3 câu x 3 lần</button>
+        <button class="btn blue" id="markStage3">✓ Tôi đã tự ghép và ghi âm 3 câu</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:8px">Bản ghi của bạn</h3>
+      <div class="recordings" id="recordings"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:8px">Nói tự do 1 phút</h3>
+      <textarea id="freeSpeakText" placeholder="Viết nhanh dàn ý, rồi nói thật to bằng tiếng Trung..."></textarea>
+      <div class="audio-actions">
+        <button class="btn blue" id="btnMinuteStart">▶ Bắt đầu 1 phút</button>
+        <button class="btn good" id="btnMinuteDone">✓ Tôi đã nói xong</button>
+      </div>
+      <div class="progress" style="margin-top:12px"><div id="minuteBar"></div></div>
+      <div class="sub" style="margin-top:10px" id="minuteLabel">Chưa bắt đầu</div>
+    </div>
+  </section>
+
+  <section class="screen" id="roadmapScreen">
+    <div class="header row">
+      <div>
+        <div class="sub">Bootcamp 90 ngày</div>
+        <h1 style="font-size:28px">Mở khóa từng ngày</h1>
+      </div>
+      <button class="btn-icon nav-back">←</button>
+    </div>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <section class="screen" id="settingsScreen">
+    <div class="header row">
+      <div>
+        <div class="sub">Cài đặt</div>
+        <h1 style="font-size:28px">Máy & dữ liệu</h1>
+      </div>
+      <button class="btn-icon nav-back">←</button>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <h3>Giọng đọc</h3>
+        <div class="sub" style="margin-top:8px">Trên iPhone, bạn nên cài giọng Tingting / Sin-ji trong phần Trợ năng. App này đã chặn ưu tiên Yue/Cantonese cho mục tiêu HSK.</div>
+      </div>
+      <div class="card">
+        <h3>Dữ liệu học</h3>
+        <div class="audio-actions">
+          <button class="btn plain" id="btnExport">Xuất dữ liệu</button>
+          <label class="btn ghost" style="display:inline-flex;align-items:center;justify-content:center">
+            Nhập dữ liệu
+            <input type="file" id="importFile" class="hidden" accept="application/json" />
+          </label>
+          <button class="btn danger" id="btnReset">Reset</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>PWA</h3>
+        <div class="sub" style="margin-top:8px">Bản này có manifest + service worker để đẩy lên GitHub Pages rồi dùng như app trên màn hình chính.</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs">
+  <button class="tab active" data-screen="todayScreen">Hôm nay</button>
+  <button class="tab" data-screen="lessonScreen">Từ</button>
+  <button class="tab" data-screen="listenScreen">Nghe</button>
+  <button class="tab" data-screen="speakScreen">Nói</button>
+  <button class="tab" data-screen="settingsScreen">Máy</button>
+</nav>
+
+<script src="./data.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
